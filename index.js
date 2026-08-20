@@ -1,14 +1,14 @@
 const express = require('express');
 
-// Controllers
+const app = express();
+
+app.use(express.json());
+
 const { createCategory, getCategories } = require('../controllers/categoryController');
 
-// Middleware
 const requireAuth = require('../middleware/requireAuth');
 const requireRole = require('../middleware/requireRole');
 const { categoryValidation } = require('../middleware/validation');
-
-const router = express.Router();
 
 /**
  * @swagger
@@ -50,8 +50,8 @@ const router = express.Router();
  *       403:
  *         description: Forbidden (Admin only)
  */
-router.post(
-  '/',
+app.post(
+  '/api/categories',
   requireAuth,
   requireRole('ADMIN'),
   categoryValidation,
@@ -68,6 +68,10 @@ router.post(
  *       200:
  *         description: List of categories retrieved successfully
  */
-router.get('/', getCategories);
+app.get('/api/categories', getCategories);
+
+app.get('/', (req, res) => {
+  res.json({ message: "API is working successfully!" });
+});
 
 module.exports = app;
